@@ -1,0 +1,1 @@
+D-007 · 2026-12-04 · WF-03, WF-05 · Step fields are sent with the transition request and saved with it. If a field is not sent, the saved value is used. T7 keeps the corrective action plan so the owner can revise it. Approved by: pending tech lead review. Tests: WorkflowTests.Reject_keeps_the_plan_so_the_owner_can_revise_it.

@@ -1,0 +1,1 @@
+D-006 · 2026-12-04 · WF-02, NOT-08 · At T1 the due date must be today or later in plant time. A CAR due today is not overdue; it becomes overdue the next plant day. Drafts are never overdue. Approved by: pending tech lead review. Tests: OwnershipAndDateTests.Due_today_is_accepted_and_not_overdue_until_the_next_plant_day.

@@ -1,0 +1,1 @@
+D-011 · 2026-12-04 · OPS-01 · For speed the database is created with EnsureCreated at start-up (plus the history triggers), not EF migrations. A schema change means deleting the local database. Acceptable for a one-day local build. Approved by: pending tech lead review. Tests: All integration tests start from an empty database.

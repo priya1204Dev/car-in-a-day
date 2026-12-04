@@ -1,0 +1,1 @@
+D-013 · 2026-12-04 · ATT-02 · Soft-deleted files do not count toward the 20-file limit. Exceeding the limit returns 409. Approved by: pending tech lead review. Tests: AttachmentApiTests.Twentieth_file_accepted_twenty_first_rejected_and_soft_delete_frees_a_slot.

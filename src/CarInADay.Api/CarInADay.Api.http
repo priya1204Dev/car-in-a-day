@@ -1,0 +1,78 @@
+### CAR in a Day API: manual requests.
+### VS Code: install the "REST Client" extension (humao.rest-client), then click "Send Request" above each request.
+### Run "login" first; the other requests reuse its token. Change the user to test other roles:
+###   initiator-1@acme.test, owner-1@acme.test, approver-1@acme.test (password from `car-admin users provision`).
+
+@base = https://localhost:7127
+@token = {{login.response.body.accessToken}}
+
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "userName": "approver-1@acme.test", "password": "Demo-Pa55word!" }
+
+###
+GET {{base}}/api/cars
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/cars?status=Open&overdue=false
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/dashboard
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/users
+Authorization: Bearer {{token}}
+
+###
+# @name car
+GET {{base}}/api/cars/2
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/cars/2/history
+Authorization: Bearer {{token}}
+
+###
+# Create a Draft (needs an owner and an approver id from GET /api/users before it can be opened).
+POST {{base}}/api/cars
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Paint run on nose cone batch AR-2001",
+  "description": "Paint runs found at final inspection.",
+  "source": "Final inspection",
+  "severity": "Medium",
+  "plant": "Acme Rockets Plant 1",
+  "line": "Line 2",
+  "partNumber": "AR-2001",
+  "dueDate": "2026-12-20"
+}
+
+###
+# CHANGES DATA: this cancels CAR 2. Run "car" above first, then this.
+# Move a CAR. Send the current version from GET /api/cars/{id}; a stale version returns 409 "Reload".
+# Transitions: T1 open, T2-T5 owner steps, T6 close, T7 reject, T8 cancel.
+POST {{base}}/api/cars/2/transitions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "transition": "T8", "version": {{car.response.body.version}}, "comment": "Raised twice" }
+
+###
+# Development only: run reminders as if it were a given plant-local time.
+POST {{base}}/api/dev/reminders/run?at=2026-12-20T07:00
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/api/dev/outbox
+Authorization: Bearer {{token}}
+
+###
+# Without a token: expect 401.
+GET {{base}}/api/cars

@@ -1,0 +1,1 @@
+D-012 · 2026-12-04 · SEC-01 · No refresh token (kept simple). The access token lasts 60 minutes and is kept in memory in the browser only. A removed role stops working when the token expires, within 60 minutes. Approved by: pending tech lead review. Tests: LoginTests.

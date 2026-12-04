@@ -1,0 +1,1 @@
+D-005 · 2026-12-04 · WF-02 to WF-06 · Whitespace-only text counts as missing. Title is at most 200 characters, long text at most 4,000, short fields at most 100. Approved by: pending tech lead review. Tests: WorkflowTests.Each_step_needs_its_field; WorkflowTests.Text_limits_are_enforced.

@@ -1,0 +1,68 @@
+using System.Text;
+using Azure;
+using Azure.Communication.Email;
+using Microsoft.Extensions.Logging;
+
+namespace CarInADay.Infrastructure.Notifications;
+
+public sealed record EmailMessage(string To, string Subject, string HtmlBody);
+
+public interface IEmailSender
+{
+    Task SendAsync(EmailMessage message, CancellationToken ct);
+}
+
+public interface ITeamsSender
+{
+    /// <summary>Posts a card to the one configured channel. There is no per-person Teams message.</summary>
+    Task SendAsync(string cardJson, CancellationToken ct);
+}
+
+/// <summary>
+/// Outside Production every email goes to the test mailbox, with the intended
+/// recipient shown in the subject (NOT-06, gate G5).
+/// </summary>
+public sealed class RedirectingEmailSender(IEmailSender inner, string testMailbox) : IEmailSender
+{
+    public Task SendAsync(EmailMessage message, CancellationToken ct) =>
+        inner.SendAsync(message with { To = testMailbox, Subject = $"[to {message.To}] {message.Subject}" }, ct);
+}
+
+/// <summary>Azure Communication Services Email.</summary>
+public sealed class AcsEmailSender(string connectionString, string senderAddress) : IEmailSender
+{
+    private readonly EmailClient _client = new(connectionString);
+
+    public async Task SendAsync(EmailMessage message, CancellationToken ct) =>
+        await _client.SendAsync(WaitUntil.Started, senderAddress, message.To, message.Subject, message.HtmlBody, cancellationToken: ct);
+}
+
+/// <summary>Used when no ACS connection string is configured: the email is written to the log only.</summary>
+public sealed class LoggingEmailSender(ILogger<LoggingEmailSender> log) : IEmailSender
+{
+    public Task SendAsync(EmailMessage message, CancellationToken ct)
+    {
+        log.LogInformation("Email (not sent, no ACS configured) to {To}: {Subject}", message.To, message.Subject);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Posts to the test channel's Workflows webhook.</summary>
+public sealed class WebhookTeamsSender(HttpClient http, string webhookUrl) : ITeamsSender
+{
+    public async Task SendAsync(string cardJson, CancellationToken ct)
+    {
+        using var content = new StringContent(cardJson, Encoding.UTF8, "application/json");
+        using var response = await http.PostAsync(webhookUrl, content, ct);
+        response.EnsureSuccessStatusCode();
+    }
+}
+
+public sealed class LoggingTeamsSender(ILogger<LoggingTeamsSender> log) : ITeamsSender
+{
+    public Task SendAsync(string cardJson, CancellationToken ct)
+    {
+        log.LogInformation("Teams card (not posted, no webhook configured): {Length} bytes", cardJson.Length);
+        return Task.CompletedTask;
+    }
+}

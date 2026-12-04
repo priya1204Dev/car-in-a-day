@@ -1,0 +1,1 @@
+D-017 · 2026-12-04 · NOT-07 · The due-soon reminder goes out once on the first reminder run within 3 days of the due date (catching up if the app was off). The dedup key includes the due date, so changing it allows one new reminder. Approved by: pending tech lead review. Tests: NotificationTests.Due_soon_reminder_goes_to_the_owner_three_days_before.

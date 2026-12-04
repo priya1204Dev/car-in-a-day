@@ -1,0 +1,1 @@
+D-016 · 2026-12-04 · NOT-01, NOT-06 · With no ACS connection string, emails are written to the log instead of sent. The test-mailbox redirect always wraps the sender outside Production, and start-up fails without a test mailbox. Approved by: pending tech lead review. Tests: RedirectStartupTests.

@@ -1,0 +1,1 @@
+D-003 · 2026-12-04 · WF-04, WF-05, WF-06 · T6, T7 and T8 are open to any Car.Approver, not only the named approver. Notifications go to the named approver. Approved by: pending tech lead review. Tests: WorkflowTests.Approver_steps_refuse_owner_and_initiator_but_accept_any_approver.

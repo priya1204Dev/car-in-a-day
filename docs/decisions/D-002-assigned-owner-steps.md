@@ -1,0 +1,1 @@
+D-002 · 2026-12-04 · WF-03, SEC-04 · T2 to T5 need the assigned owner, even for an Approver. An Approver can reassign the CAR to themselves first. Approved by: pending tech lead review. Tests: WorkflowTests.Owner_steps_need_the_assigned_owner_even_for_an_approver; WorkflowApiTests.Approver_reassigns_the_owner.

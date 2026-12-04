@@ -1,0 +1,1 @@
+D-014 · 2026-12-04 · ATT-04 · Encryption at rest comes from disk encryption (BitLocker or FileVault). The database and attachments live in %LOCALAPPDATA%/CarInADay on that disk. Approved by: pending tech lead review. Tests: Machine check before the demo.

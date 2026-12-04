@@ -1,0 +1,1 @@
+D-001 · 2026-12-04 · WF-02 · T1 (open) is allowed only for the CAR's own initiator. An Approver who did not raise it cannot open it. Approved by: pending tech lead review. Tests: WorkflowTests.Only_the_initiator_opens.

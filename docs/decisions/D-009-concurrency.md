@@ -1,0 +1,1 @@
+D-009 · 2026-12-04 · WF-08 · Every write sends Version. A mismatch, or a race caught by the EF concurrency token, returns 409 'This CAR was changed by someone else. Reload to see the latest version.' Approved by: pending tech lead review. Tests: WorkflowApiTests.Second_save_with_the_same_version_gets_409_reload.

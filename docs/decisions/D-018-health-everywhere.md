@@ -1,0 +1,1 @@
+D-018 · 2026-12-04 · OPS-01 · /health and /alive answer without sign-in in every environment. They report only Healthy or Unhealthy. Approved by: pending tech lead review. Tests: EndpointSecurityTests.Health_answers_without_sign_in.

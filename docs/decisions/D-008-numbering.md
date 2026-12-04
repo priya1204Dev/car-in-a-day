@@ -1,0 +1,1 @@
+D-008 · 2026-12-04 · WF-11 · Numbers are CAR-{year}-{0000}, allocated at creation as max(highest used, 20) + 1, so new CARs never collide with the supplied CAR-2026-0001 to 0020. A unique index is the backstop; a clash returns 409 'save again'. Approved by: pending tech lead review. Tests: WorkflowApiTests.New_numbers_never_collide_with_0020_or_below.

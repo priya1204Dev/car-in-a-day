@@ -1,0 +1,1 @@
+D-015 · 2026-12-04 · NOT-05 · If one person is both owner and approver, they get one email per event. Dedup keys include the event id, so a second rejection is a new event while a repeat of the same event is skipped. Approved by: pending tech lead review. Tests: NotificationTests.Owner_who_is_also_approver_gets_one_email.

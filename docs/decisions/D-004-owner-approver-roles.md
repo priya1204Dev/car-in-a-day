@@ -1,0 +1,1 @@
+D-004 · 2026-12-04 · WF-02, WF-09 · The owner must hold Owner or Approver; the named approver must hold Approver. Checked at T1 and on reassignment. Approved by: pending tech lead review. Tests: WorkflowApiTests.Open_rejects_an_owner_without_the_owner_role.
