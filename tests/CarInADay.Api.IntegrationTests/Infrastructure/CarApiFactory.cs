@@ -36,6 +36,9 @@ public class CarApiFactory : WebApplicationFactory<Program>
 
     protected virtual void ExtraSettings(IWebHostBuilder builder) { }
 
+    /// <summary>False keeps the app's real email transport (e.g. SMTP to a pickup folder).</summary>
+    protected virtual bool UseFakeEmail => true;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         Directory.CreateDirectory(_folder);
@@ -45,12 +48,13 @@ public class CarApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Attachments:Path", AttachmentFolder);
         builder.UseSetting("Notifications:TestMailbox", TestMailbox);
         builder.UseSetting("Notifications:RunBackgroundJobs", "false");
+        builder.UseSetting("Logging:File:Path", Path.Combine(_folder, "logs"));
         ExtraSettings(builder);
 
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
-            services.AddKeyedSingleton<IEmailSender>(NotificationSetup.Transport, Email);
+            if (UseFakeEmail) services.AddKeyedSingleton<IEmailSender>(NotificationSetup.Transport, Email);
             services.AddSingleton<ITeamsSender>(Teams);
         });
     }

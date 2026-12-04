@@ -10,7 +10,7 @@ namespace CarInADay.Api;
 /// wrong actor 403, transition not allowed 409, concurrent save 409 "Reload" (WF-08).
 /// Anything else falls through to the default handler, with no stack trace outside Development.
 /// </summary>
-public sealed class DomainExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
+public sealed class DomainExceptionHandler(IProblemDetailsService problems, ILogger<DomainExceptionHandler> log) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
     {
@@ -24,6 +24,8 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problems) : IE
             _ => null,
         };
         if (mapped is not { } m) return false;
+
+        log.LogWarning("Rejected {Method} {Path}: {Status} {Title}", context.Request.Method, context.Request.Path, m.Status, m.Title);
 
         context.Response.StatusCode = m.Status;
         var details = new Microsoft.AspNetCore.Mvc.ProblemDetails { Status = m.Status, Title = m.Title };

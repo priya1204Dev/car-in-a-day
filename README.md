@@ -56,7 +56,9 @@ placeholders only.
 |---|---|---|
 | `Jwt:SigningKey` | Base64 key, 256 bits or more. **The app will not start without it.** | none |
 | `Notifications:TestMailbox` | Outside Production every email goes here. **The app will not start without it.** | `car-test-mailbox@acme.test` in Development |
-| `Notifications:AcsConnectionString`, `Notifications:SenderAddress` | Azure Communication Services Email. If empty, emails are written to the log. | empty |
+| `Notifications:AcsConnectionString` | Azure Communication Services Email. Used first if set. | empty |
+| `Notifications:Smtp:Host`, `Port`, `EnableSsl`, `UserName`, `Password` | SMTP server, used when ACS is not set. If neither is set, emails are written to the log. | empty |
+| `Notifications:SenderAddress` | From address for ACS or SMTP | `car-noreply@acme.test` |
 | `Notifications:TeamsWebhookUrl` | The **test** channel's Workflows webhook. If empty, cards are written to the log. | empty |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | Sends telemetry to Application Insights | empty |
 | `Plant:TimeZone` | Plant time zone for due dates and the 07:00 reminder | `UTC` |
@@ -112,6 +114,19 @@ These run the same code as the background jobs and change no behaviour.
   then sends the outbox. Use it to demo overdue reminders and the Teams digest.
 * `GET /api/dev/outbox` shows the latest outbox rows and whether they were sent.
 
+## Logs, errors and rate limits
+
+* **Log files:** everything the API logs goes to `logs/car-in-a-day-yyyy-MM-dd.log` in the repo folder (git-ignored),
+  one file per day. That includes every HTTP request (in Development), sign-ins, every audited CAR change, every
+  notification sent or failed, rejected requests and unexpected errors. Passwords and tokens are never logged.
+  Change the folder with `Logging:File:Path`.
+* **Global exception handling:** the exception-handling middleware turns rule failures into 400/403/409/413
+  ProblemDetails, and any other error into a 500 ProblemDetails with a `traceId`. The full exception is in the log
+  file; the response never contains a stack trace outside Development.
+* **Rate limiting:** per signed-in user, 300 `/api` calls a minute and 30 uploads a minute; per client address,
+  20 sign-in attempts a minute. Over the limit returns 429 with `Retry-After`. Change them under `RateLimits`.
+  `/health`, `/alive` and Swagger are not limited.
+
 ## Notifications
 
 A workflow action only writes outbox rows, in its own transaction. A background dispatcher sends them every 5 seconds
@@ -132,6 +147,25 @@ user. Delivery is at least once.
 Messages carry only the number, title, severity, status, due date, what changed and a link. Outside Production every
 email goes to `Notifications:TestMailbox`, with the intended recipient in the subject, for example
 `[to owner-1@acme.test]`.
+
+### See the emails locally (Mailpit over SMTP)
+
+[Mailpit](https://mailpit.axllent.org) catches every email in a local web inbox. Nothing leaves the machine.
+
+```powershell
+winget install axllent.mailpit        # once
+mailpit                               # leave running: SMTP on localhost:1025, inbox at http://localhost:8025
+
+dotnet user-secrets set "Notifications:Smtp:Host" "localhost" --project src/CarInADay.Api
+dotnet user-secrets set "Notifications:Smtp:Port" "1025" --project src/CarInADay.Api
+```
+
+Restart the API, then open a CAR: the emails appear at http://localhost:8025, addressed to the test mailbox with the
+intended recipient in the subject.
+
+To use a real SMTP server instead (for example the organisers' relay), set `Smtp:Host`, `Port` (usually 587),
+`EnableSsl` (`true`), `UserName` and `Password` in user-secrets, and set `Notifications:TestMailbox` to the test
+inbox. Outside Production the redirect still sends everything to that inbox only.
 
 ## Attachments
 

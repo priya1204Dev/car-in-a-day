@@ -1,19 +1,23 @@
 using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 using CarInADay.Api;
 using CarInADay.Api.Auth;
 using CarInADay.Api.Endpoints;
 using CarInADay.Infrastructure;
 using CarInADay.Infrastructure.Attachments;
 using CarInADay.Infrastructure.Data;
+using CarInADay.Infrastructure.Logging;
 using CarInADay.Infrastructure.Notifications;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Logging.AddCarFileLog(builder.Configuration, builder.Environment.ContentRootPath); // daily file in <repo>/logs
 builder.Services.AddProblemDetails();
+// Exception-handling middleware (app.UseExceptionHandler) runs these in order:
+// known rule failures become 400/403/409/413, anything else is logged and becomes a safe 500.
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer<BearerSchemeTransformer>());
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.Configure<KestrelServerOptions>(o => o.Limits.MaxRequestBodySize = AttachmentRules.MaxRequestBytes);
@@ -27,14 +31,8 @@ builder.Services.AddCarData(builder.Configuration);
 builder.Services.AddCarNotifications(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddSingleton<IAttachmentStore, LocalAttachmentStore>();
 
-// Login is rate-limited per client address.
-builder.Services.AddRateLimiter(o =>
-{
-    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.AddPolicy(AuthEndpoints.LoginRateLimit, http => RateLimitPartition.GetFixedWindowLimiter(
-        http.Connection.RemoteIpAddress?.ToString() ?? "local",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
-});
+// Rate limits: per user on /api, tighter on uploads and sign-in (see RateLimits.cs).
+builder.Services.AddCarRateLimits(builder.Configuration);
 
 var app = builder.Build();
 

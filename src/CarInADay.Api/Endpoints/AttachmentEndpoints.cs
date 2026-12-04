@@ -22,7 +22,8 @@ public static class AttachmentEndpoints
         files.MapPost("/", Upload)
             .WithMetadata(new RequestSizeLimitAttribute(AttachmentRules.MaxRequestBytes))
             .WithMetadata(new RequestFormLimitsAttribute { MultipartBodyLengthLimit = AttachmentRules.MaxRequestBytes })
-            .Accepts<IFormFile>("multipart/form-data");
+            .Accepts<IFormFile>("multipart/form-data")
+            .RequireRateLimiting(RateLimits.Upload);
         files.MapGet("/{attId:guid}", Download);
         files.MapDelete("/{attId:guid}", Remove);
     }

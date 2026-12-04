@@ -15,7 +15,10 @@ public sealed class NotificationOptions
     /// <summary>Every non-production email goes here (NOT-06). Required outside Production.</summary>
     public string TestMailbox { get; set; } = "";
     public string AcsConnectionString { get; set; } = "";
-    public string SenderAddress { get; set; } = "";
+    /// <summary>From address for ACS or SMTP.</summary>
+    public string SenderAddress { get; set; } = "car-noreply@acme.test";
+    /// <summary>Used when AcsConnectionString is empty and Smtp:Host is set.</summary>
+    public SmtpOptions Smtp { get; set; } = new();
     /// <summary>The test channel's Workflows webhook. Only this channel is ever configured.</summary>
     public string TeamsWebhookUrl { get; set; } = "";
     /// <summary>Base URL of the web app, for links in emails and cards.</summary>
@@ -133,11 +136,14 @@ public sealed class OutboxDispatcher(
                 row.Status = OutboxStatus.Sent;
                 row.SentUtc = clock.UtcNow;
                 row.LastError = null;
+                log.LogInformation("Notification sent: {Channel} {Template} for {Recipient}", row.Channel, row.Template, row.Recipient);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 row.Attempts++;
-                row.LastError = ex.Message.Length > 500 ? ex.Message[..500] : ex.Message;
+                // Include the inner cause (e.g. "connection was closed") so the Notifications page explains the failure.
+                var error = ex.InnerException is { } inner ? $"{ex.Message} {inner.Message}" : ex.Message;
+                row.LastError = error.Length > 500 ? error[..500] : error;
                 if (row.Attempts >= MaxAttempts)
                 {
                     row.Status = OutboxStatus.Failed;

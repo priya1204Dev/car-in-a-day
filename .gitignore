@@ -485,11 +485,15 @@ $RECYCLE.BIN/
 *.db
 *.db-shm
 *.db-wal
-App_Data/
-attachments/
+/App_Data/
+**/CarInADay.Api/App_Data/
+/attachments/
 appsettings.*.local.json
 web/.cert/
 web/dist/
 
 # Local Claude Code settings (machine-specific)
 .claude/
+
+# Daily log files written by the API (Logging:File)
+logs/

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Microsoft.Extensions.Logging;
 
 namespace CarInADay.Infrastructure.Data;
 
@@ -20,7 +21,8 @@ public interface ICurrentActor
 public sealed class CarDbContext(
     DbContextOptions<CarDbContext> options,
     TimeProvider time,
-    ICurrentActor? actor = null) : IdentityDbContext<AppUser>(options)
+    ICurrentActor? actor = null,
+    ILogger<CarDbContext>? log = null) : IdentityDbContext<AppUser>(options)
 {
     public DbSet<Car> Cars => Set<Car>();
     public DbSet<CarHistory> History => Set<CarHistory>();
@@ -125,7 +127,23 @@ public sealed class CarDbContext(
         }
 
         History.AddRange(rows);
+
+        // Every audited change also goes to the log (and the daily log file). Long text is shortened.
+        if (log is not null)
+        {
+            foreach (var r in rows)
+            {
+                log.LogInformation("CAR {Car} {Action}{Change} by {Actor}{Comment}",
+                    r.Car?.Number ?? $"#{r.CarId}", r.Action,
+                    r.Field is not null ? $" {r.Field}: '{Short(r.OldValue)}' -> '{Short(r.NewValue)}'"
+                    : r.Action == "Transition" ? $" {r.FromStatus} -> {r.ToStatus}"
+                    : r.NewValue is not null || r.OldValue is not null ? $" {r.NewValue ?? r.OldValue}" : "",
+                    r.ActorId, r.Comment is not null ? $" (comment: {Short(r.Comment)})" : "");
+            }
+        }
     }
+
+    private static string? Short(string? text) => text is { Length: > 80 } ? text[..80] + "…" : text;
 
     private static void AuditCar(EntityEntry<Car> entry, Car car, DateTime now, string actorId, List<CarHistory> rows)
     {
